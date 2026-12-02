@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS campaigns (
+ id TEXT PRIMARY KEY, spec TEXT NOT NULL, state TEXT NOT NULL,
+ created DOUBLE PRECISION NOT NULL, reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS batches (
+ id TEXT PRIMARY KEY, spec TEXT NOT NULL, state TEXT NOT NULL,
+ created DOUBLE PRECISION NOT NULL, reason TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS batch_campaigns (
+ batch_id TEXT NOT NULL REFERENCES batches(id),
+ campaign_id TEXT PRIMARY KEY REFERENCES campaigns(id),
+ position INTEGER NOT NULL, UNIQUE(batch_id, position)
+);
+CREATE TABLE IF NOT EXISTS jobs (
+ id TEXT PRIMARY KEY, campaign_id TEXT NOT NULL REFERENCES campaigns(id),
+ role TEXT NOT NULL, phase TEXT NOT NULL, ordinal INTEGER NOT NULL,
+ request TEXT NOT NULL, evaluation TEXT NOT NULL,
+ state TEXT NOT NULL, lease_token TEXT, lease_until DOUBLE PRECISION,
+ response TEXT, verdict TEXT, created DOUBLE PRECISION NOT NULL,
+ finished DOUBLE PRECISION, UNIQUE(campaign_id, phase, ordinal)
+);
+CREATE TABLE IF NOT EXISTS calls (
+ job_id TEXT PRIMARY KEY REFERENCES jobs(id), model TEXT NOT NULL,
+ reserved BIGINT NOT NULL, charged BIGINT NOT NULL,
+ state TEXT NOT NULL, created DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+ id TEXT PRIMARY KEY, kind TEXT NOT NULL, body TEXT NOT NULL,
+ created DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sources (
+ id TEXT NOT NULL, digest TEXT NOT NULL, body TEXT NOT NULL,
+ metadata TEXT NOT NULL, created DOUBLE PRECISION NOT NULL,
+ PRIMARY KEY(id, digest)
+);
+CREATE TABLE IF NOT EXISTS outbox (
+ id TEXT PRIMARY KEY, body TEXT NOT NULL, state TEXT NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0, next_at DOUBLE PRECISION NOT NULL,
+ lease_until DOUBLE PRECISION, message_id TEXT
+);
+CREATE INDEX IF NOT EXISTS jobs_ready ON jobs(role, state, created);
+CREATE INDEX IF NOT EXISTS calls_time ON calls(created);

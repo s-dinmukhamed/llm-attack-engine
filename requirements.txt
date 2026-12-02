@@ -1,0 +1,6 @@
+# Ядро pi-engine (canary/observer/verifier/evidence/target/platforms/submission,
+# tests) — ТОЛЬКО stdlib, зависимостей нет (Python 3.12+).
+#
+# Hosted-цели (Фаза 2) — OpenAI-совместимые клиенты, ставить по мере подключения:
+# openai>=1.0           # OpenAI + многие OpenAI-совместимые эндпоинты (NVIDIA NIM и др.)
+# google-generativeai   # Gemini free-tier (или через OpenAI-совместимый шлюз)

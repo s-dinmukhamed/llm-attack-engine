@@ -1,0 +1,2 @@
+# Optional host-only Sign in with ChatGPT support; core remains stdlib-only.
+PyJWT[crypto]==2.15.1
